@@ -33,11 +33,11 @@ CAREFUL_RM="${CAREFUL_RM_DIR}/careful_rm.py"
 
 # First pass
 if hash python 2>/dev/null; then
-    _PY=$(command -pv python 2>/dev/null || env -i sh -c "command -pv python")
-    declare -i _pyver
+    _PY=$(command -pv python 2>/dev/null || env -i sh -c "command -pv python" || command -v python 2>/dev/null)
+
     _pyver=$(${_PY} --version 2>&1 | sed 's/.* \([0-9]\).\([0-9]\).*/\1\2/')
-    # Try to get another version if the system version is ancient
-    if [[ _pyver -lt 26 ]]; then
+    _pyver=${_pyver:-0}
+    if [[ ${_pyver} -lt 26 ]]; then
         _PY=$(command -v python)
     fi
     _pyver=$(${_PY} --version 2>&1 | sed 's/.* \([0-9]\).\([0-9]\).*/\1\2/')
@@ -48,10 +48,10 @@ if hash python 2>/dev/null; then
 fi
 
 # Second pass
-if [ ! -x $_PY ]; then
+if [ ! -x "$_PY" ]; then
     _pos_paths=('/usr/local/bin/python3' '/usr/bin/python3' '/usr/local/bin/python' '/usr/bin/python' '/bin/python3' '/bin/python')
     for _pth in "${pos_paths[@]}"; do
-        if [ -x $_pth ]; then
+        if [ -x "$_pth" ]; then
             _pyver=$(${_PY} --version 2>&1 | sed 's/.* \([0-9]\).\([0-9]\).*/\1\2/')
             if [[ _pyver -lt 26 ]]; then
                 _PY="$_pth"
@@ -62,7 +62,7 @@ if [ ! -x $_PY ]; then
 fi
 
 # Final check
-if [ ! -x $_PY ]; then
+if [ ! -x "$_PY" ]; then
     echo "No python found!! careful_rm will not work"
     return 1
     exit 1
